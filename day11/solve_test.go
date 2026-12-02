@@ -7,13 +7,9 @@ import (
 )
 
 func TestSolvePuzzle1(t *testing.T) {
-	input := utils.ReadInput(t)
-	result := day11.SolvePuzzle1(input)
-	utils.LogResult(t, result)
+	utils.RunTests(t, day11.SolvePuzzle1, 1)
 }
 
 func TestSolvePuzzle2(t *testing.T) {
-	input := utils.ReadInput(t)
-	result := day11.SolvePuzzle2(input)
-	utils.LogResult(t, result)
+	utils.RunTests(t, day11.SolvePuzzle2, 2)
 }

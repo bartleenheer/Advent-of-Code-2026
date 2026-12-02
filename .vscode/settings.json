@@ -1,0 +1,21 @@
+{
+    "[python]": {
+        "diffEditor.ignoreTrimWhitespace": false,
+        "editor.defaultColorDecorators": "never",
+        "gitlens.codeLens.symbolScopes": [
+            "!Module"
+        ],
+        "editor.formatOnType": false,
+        "editor.wordBasedSuggestions": "off",
+        "editor.formatOnPaste": false,
+        "editor.formatOnSave": false,
+        "editor.defaultFormatter": null
+    },
+    "editor.formatOnSave": false,
+    "editor.codeActionsOnSave": {
+        "source.fixAll": "never",
+        "source.fixAll.ruff": "never",
+        "source.fixAll.prettier": "never"
+    },
+    "editor.formatOnPaste": false
+}
