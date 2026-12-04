@@ -7,11 +7,12 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
 type Examples []struct {
-	Input string
+	Input  string
 	Output int
 }
 
@@ -53,6 +54,10 @@ func ReadExamples(t *testing.T, part int) Examples {
 
 	if err != nil {
 		t.Fatalf("part%d_example.json couldn't be parsed, add the examples in format [{\"input\": \"example_input\", \"output\": 0},...].", part)
+	}
+
+	for _, example := range examples {
+		example.Input = strings.Trim(example.Input, "\n")
 	}
 
 	return examples
