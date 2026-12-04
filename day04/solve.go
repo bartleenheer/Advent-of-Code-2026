@@ -9,28 +9,26 @@ import (
 const OPTIONS = "roygbv"
 
 func isThePattern(line, pattern string) bool {
-	length := len(line)
 	patternLength := len(pattern)
 	if patternLength <= 0 {
 		return false
 	}
-	for i := range length {
-		if line[i] == '?' {
-			continue
-		}
-		if pattern[i%patternLength] == '?' {
-			lineChar := line[i]
-			for j := i % patternLength; j < len(line); j += patternLength {
-				if line[j] == '?' {
-					continue
-				}
-				if lineChar != '?' && line[j] != lineChar {
-					return false
-				}
-				lineChar = line[j]
+	for i, patternChar := range pattern {
+		foundLineChar := ""
+		for j := i; j < len(line); j += patternLength {
+			lineChar := line[j]
+			if lineChar == '?' {
+				continue
 			}
-		} else if line[i] != pattern[i%patternLength] {
-			return false
+
+			if (patternChar != '?' && rune(lineChar) != patternChar) || (foundLineChar != "" && string(line[j]) != foundLineChar) {
+				return false
+			}
+
+			if patternChar == '?' && foundLineChar == "" {
+				foundLineChar = string(lineChar)
+			}
+
 		}
 	}
 	return true
@@ -84,7 +82,6 @@ func SolvePuzzle1(input string) int {
 }
 
 func SolvePuzzle2(input string) int {
-
 	re, err := regexp.Compile("\n")
 	if err != nil {
 		fmt.Println("Error compiling regex:", err)
