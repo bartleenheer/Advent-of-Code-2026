@@ -71,7 +71,7 @@ func determineShortestPatternWithQuestionMarks(line, pattern string) string {
 	}
 
 	currentChar := line[currentPatternLength]
-	return determineNextPatternPiece(line, pattern+string(currentChar))
+	return determineShortestPatternWithQuestionMarks(line, pattern+string(currentChar))
 }
 
 func SolvePuzzle1(input string) int {
