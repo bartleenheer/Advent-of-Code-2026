@@ -1,7 +1,6 @@
 package day03
 
 import (
-	"fmt"
 	"strings"
 )
 
@@ -37,7 +36,6 @@ func (grid *Grid) stepIsLegal(startPoint coords, step coords) bool {
 }
 
 func (grid *Grid) nextSquareCornerPlus(startPoint coords, direction Dir, steps coords) int {
-	fmt.Printf("nextSquareCornerPlus({%d, %d}, %+v, %d)\n", startPoint.X, startPoint.Y, direction, steps)
 	switch direction {
 	case RIGHT:
 		if startPoint.Y >= len(*grid) {
@@ -52,15 +50,12 @@ func (grid *Grid) nextSquareCornerPlus(startPoint coords, direction Dir, steps c
 			for internal_x, cell := range remainingLine {
 				x := internal_x + startPoint.X + 1
 				if cell == TREE {
-					fmt.Printf("Found one at (x,y): (%d,%d)\n", x, y)
 					total += grid.nextSquareCornerPlus(coords{x, y}, DOWN, coords{-internal_y, internal_x + 1})
-					fmt.Printf("Current total: %d\n", total)
 				}
 			}
 		}
 		return total
 	case DOWN:
-		fmt.Printf("%d, %d, %d\n", startPoint, steps, len(*grid))
 		if !grid.stepIsLegal(startPoint, steps) {
 			return 0
 		}
@@ -70,8 +65,6 @@ func (grid *Grid) nextSquareCornerPlus(startPoint coords, direction Dir, steps c
 		}
 		return grid.nextSquareCornerPlus(coords{startPoint.X + steps.X, startPoint.Y + steps.Y}, LEFT, coords{-steps.Y, steps.X})
 	case LEFT:
-
-		fmt.Printf("%d, %d, %d\n", startPoint, steps, len(*grid))
 		if !grid.stepIsLegal(startPoint, steps) {
 			return 0
 		}
@@ -86,14 +79,12 @@ func (grid *Grid) nextSquareCornerPlus(startPoint coords, direction Dir, steps c
 }
 
 func (grid *Grid) nextSquareCorner(startPoint coords, direction Dir, steps int) int {
-	fmt.Printf("nextSquareCorner({%d, %d}, %+v, %d)\n", startPoint.X, startPoint.Y, direction, steps)
 	switch direction {
 	case RIGHT:
 		if startPoint.Y >= len(*grid) {
 			return 0
 		}
 		remainingLine := (*grid)[startPoint.Y][startPoint.X+1:]
-		fmt.Println(remainingLine)
 		total := 0
 		for internal_x, cell := range remainingLine {
 			x := internal_x + startPoint.X + 1
@@ -103,7 +94,6 @@ func (grid *Grid) nextSquareCorner(startPoint coords, direction Dir, steps int) 
 		}
 		return total
 	case DOWN:
-		fmt.Printf("%d, %d, %d", startPoint.Y, steps, len(*grid))
 		if startPoint.Y+steps >= len(*grid) {
 			return 0
 		}
@@ -111,7 +101,6 @@ func (grid *Grid) nextSquareCorner(startPoint coords, direction Dir, steps int) 
 			panic("Steps should be at least 1 in this case")
 		}
 		cell := (*grid)[startPoint.Y+steps][startPoint.X]
-		fmt.Println(cell)
 		if cell != TREE {
 			return 0
 		}
