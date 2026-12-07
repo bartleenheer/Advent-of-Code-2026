@@ -1,0 +1,14 @@
+[
+    {
+        "input": "vrvbvg",
+        "output": 33
+    },
+    {
+        "input": "groovyyoyo",
+        "output": 55
+    },
+    {
+        "input": "roygbvroygbvroygbv",
+        "output": 103
+    }
+]

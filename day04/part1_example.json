@@ -1,0 +1,30 @@
+[
+    {
+        "input": "rgbrgbrgbr",
+        "output": 3
+    },
+    {
+        "input": "?rv",
+        "output": 2
+    },
+    {
+        "input": "o??v???y",
+        "output": 5
+    },
+    {
+        "input": "??bg?v??",
+        "output": 4
+    },
+    {
+        "input": "??b?????",
+        "output": 1
+    },
+    {
+        "input": "???",
+        "output": 1
+    },
+    {
+        "input": "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???",
+        "output": 16
+    }
+]

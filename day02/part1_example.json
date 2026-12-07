@@ -1,0 +1,14 @@
+[
+    {
+        "input": "roygbv",
+        "output": 11
+    },
+    {
+        "input": "vbgyor",
+        "output": 30
+    },
+    {
+        "input": "vvvvvv",
+        "output": 35
+    }
+]
