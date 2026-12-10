@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"container/heap"
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -14,9 +15,11 @@ type Coordinate struct {
 	Y int
 }
 
-type NodeMapValue = map[int]bool
-type NodeMap = map[int]NodeMapValue
-type NodeOccurrence = map[int]int
+type (
+	NodeMapValue   = map[int]bool
+	NodeMap        = map[int]NodeMapValue
+	NodeOccurrence = map[int]int
+)
 
 func makeMapOfNodes(currentMap *NodeMap, currentOccurrence *NodeOccurrence, minimumConnections int) (NodeMap, NodeOccurrence) {
 	newMap := make(NodeMap)
@@ -101,7 +104,14 @@ func SolvePuzzle1(input string) int {
 	return 0
 }
 
-type NodeCoordinates = map[int]Coordinate
+type (
+	NodeCoordinates map[int]Coordinate
+	NodeDistances   = map[int]Distance
+	Distance        struct {
+		c Coordinate
+		r float64
+	}
+)
 
 // Heap Dijkstra implementation inspired by https://manuelfedele.github.io/posts/implementing-djikstra-algorithm-in-go
 const Infinity = int(^uint(0) >> 1)
@@ -125,8 +135,10 @@ func (h *minHeap) Pop() any {
 	return item
 }
 
-type DistanceMap = map[int]int
-type PreviousMap = map[int]int
+type (
+	DistanceMap = map[int]int
+	PreviousMap = map[int]int
+)
 
 func DijkstraHeap(nodeMap *NodeMap, start int) (distance DistanceMap, previous PreviousMap) {
 	distance = make(DistanceMap)
@@ -160,21 +172,54 @@ func DijkstraHeap(nodeMap *NodeMap, start int) (distance DistanceMap, previous P
 	return distance, previous
 }
 
+func distanceFromTo(point1 Coordinate, point2 Coordinate) float64 {
+	return math.Sqrt(math.Pow(float64(point2.X-point1.X), 2) + math.Pow(float64(point2.Y-point1.Y), 2))
+}
+
+func square(x float64) float64 {
+	return x * x
+}
+
+func (g *NodeCoordinates) findPointByDistances(distances *NodeDistances) Coordinate {
+	x1 := float64((*distances)[1].c.X)
+	x2 := float64((*distances)[2].c.X)
+	x3 := float64((*distances)[3].c.X)
+	y1 := float64((*distances)[1].c.Y)
+	y2 := float64((*distances)[2].c.Y)
+	y3 := float64((*distances)[3].c.Y)
+	r1 := (*distances)[1].r
+	r2 := (*distances)[2].r
+	r3 := (*distances)[3].r
+
+	a := float64(-2*x1 + 2*x2)
+	b := float64(-2*y1 + 2*y2)
+	c := square(r1) - square(r2) - square(x1) + square(x2) - square(y1) + square(float64(y2))
+	d := float64(-2*x2 + 2*x3)
+	e := float64(-2*y2 + 2*y3)
+	f := square(r2) - square(r3) - square(x2) + square(x3) - square(y2) + square(float64(y3))
+
+	x := (c*e - f*b) / (e*a - b*d)
+	y := (c*d - a*f) / (b*d - a*e)
+
+	return Coordinate{X: int(math.Round(x)), Y: int(math.Round(y))}
+}
+
 func SolvePuzzle2(input string) int {
 	currentMap, currentOccurrence := parseInput(input)
+	searchedNode := 2026
 
 	// Coordinates for puzzle input
-	// coordinates := NodeCoordinates{
-	// 	1: {47, 30, 0},
-	// 	2: {29, 59, 0},
-	// 	3: {56, 35, 0},
-	// }
+	coordinates := NodeDistances{
+		1: {c: Coordinate{X: 47, Y: 30}, r: 0.},
+		2: {c: Coordinate{X: 29, Y: 59}, r: 0.},
+		3: {c: Coordinate{X: 56, Y: 35}, r: 0.},
+	}
 
 	// Coordinates for testvalues:
-	// coordinates := NodeCoordinates{
-	// 	1: {11, 20},
-	// 	2: {10, 22},
-	// 	3: {12, 20},
+	// coordinates := NodeDistances{
+	// 	1: {c: Coordinate{X: 11, Y: 20}, r: 0.},
+	// 	2: {c: Coordinate{X: 10, Y: 22}, r: 0.},
+	// 	3: {c: Coordinate{X: 12, Y: 20}, r: 0.},
 	// }
 
 	grid := make(NodeCoordinates)
@@ -232,7 +277,12 @@ func SolvePuzzle2(input string) int {
 		grid[k] = Coordinate{layer, layer}
 	}
 
-	fmt.Println(grid)
+	for node, value := range coordinates {
+		// Calculate the original distance and store in the coordinates map
+		coordinates[node] = Distance{c: value.c, r: distanceFromTo(grid[searchedNode], grid[node])}
+	}
+
+	fmt.Println(grid.findPointByDistances(&coordinates))
 
 	return 0
 }
