@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"container/heap"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -204,22 +205,55 @@ func (g *NodeCoordinates) findPointByDistances(distances *NodeDistances) Coordin
 	return Coordinate{X: int(math.Round(x)), Y: int(math.Round(y))}
 }
 
+type TransformFunc func(Coordinate) Coordinate
+
+func rotateGrid(c Coordinate) Coordinate {
+	return Coordinate{X: c.Y, Y: -c.X}
+}
+
+func flipVertically(c Coordinate) Coordinate {
+	return Coordinate{X: c.X, Y: -c.Y}
+}
+
+func translateTransform(x, y int) TransformFunc {
+	return func(c Coordinate) Coordinate {
+		return Coordinate{X: c.X + x, Y: c.Y + y}
+	}
+}
+
+func delta(point1, point2 Coordinate) Coordinate {
+	return Coordinate{point1.X - point2.X, point1.Y - point2.Y}
+}
+
+func deltaWithTransforms(point1, point2 Coordinate, transforms *[]TransformFunc) Coordinate {
+	point1 = applyTransformations(point1, transforms)
+	point2 = applyTransformations(point2, transforms)
+	return delta(point1, point2)
+}
+
+func applyTransformations(point Coordinate, transforms *[]TransformFunc) Coordinate {
+	for _, transform := range *transforms {
+		point = transform(point)
+	}
+	return point
+}
+
 func SolvePuzzle2(input string) int {
 	currentMap, currentOccurrence := parseInput(input)
 	searchedNode := 2026
 
 	// Coordinates for puzzle input
-	coordinates := NodeDistances{
-		1: {c: Coordinate{X: 47, Y: 30}, r: 0.},
-		2: {c: Coordinate{X: 29, Y: 59}, r: 0.},
-		3: {c: Coordinate{X: 56, Y: 35}, r: 0.},
+	coordinates := NodeCoordinates{
+		1: {X: 47, Y: 30},
+		2: {X: 29, Y: 59},
+		3: {X: 56, Y: 35},
 	}
 
 	// Coordinates for testvalues:
-	// coordinates := NodeDistances{
-	// 	1: {c: Coordinate{X: 11, Y: 20}, r: 0.},
-	// 	2: {c: Coordinate{X: 10, Y: 22}, r: 0.},
-	// 	3: {c: Coordinate{X: 12, Y: 20}, r: 0.},
+	// coordinates := NodeCoordinates{
+	// 	1: {X: 11, Y: 20},
+	// 	2: {X: 10, Y: 22},
+	// 	3: {X: 12, Y: 20},
 	// }
 
 	grid := make(NodeCoordinates)
@@ -277,12 +311,40 @@ func SolvePuzzle2(input string) int {
 		grid[k] = Coordinate{layer, layer}
 	}
 
-	for node, value := range coordinates {
-		// Calculate the original distance and store in the coordinates map
-		coordinates[node] = Distance{c: value.c, r: distanceFromTo(grid[searchedNode], grid[node])}
+	var transforms []TransformFunc
+	knownNodes := slices.Collect(maps.Keys(coordinates))
+	found := false
+	attempt := 0
+	for !found {
+		pointsDeltaCorrect := true
+		for i := 0; i < len(knownNodes)-1; i++ {
+			for j := i + 1; j < len(knownNodes); j++ {
+				node1 := knownNodes[i]
+				node2 := knownNodes[j]
+				currentDelta := deltaWithTransforms(grid[node1], grid[node2], &transforms)
+				actualDelta := delta(coordinates[node1], coordinates[node2])
+				if currentDelta != actualDelta {
+					pointsDeltaCorrect = false
+				}
+			}
+		}
+		if pointsDeltaCorrect {
+			break
+		}
+		if attempt > 10 {
+			panic("This isn't working :(")
+		}
+		if attempt == 4 {
+			transforms = []TransformFunc{flipVertically}
+		} else {
+			transforms = append(transforms, rotateGrid)
+		}
+		attempt++
 	}
 
-	fmt.Println(grid.findPointByDistances(&coordinates))
+	translation := delta(coordinates[knownNodes[0]], applyTransformations(grid[knownNodes[0]], &transforms))
+	transforms = append(transforms, translateTransform(translation.X, translation.Y))
 
+	fmt.Println(applyTransformations(grid[searchedNode], &transforms))
 	return 0
 }
