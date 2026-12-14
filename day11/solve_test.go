@@ -1,9 +1,10 @@
 package day11_test
 
 import (
+	"testing"
+
 	"spissable/advent-of-go-template/day11"
 	"spissable/advent-of-go-template/utils"
-	"testing"
 )
 
 func TestSolvePuzzle1(t *testing.T) {
